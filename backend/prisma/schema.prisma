@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum EntryStatus {
+  DRAFT
+  PENDING_APPROVAL
+  POSTED
+  REVERSED
+}
+
+model Business {
+  id           String   @id @default(uuid())
+  name         String
+  baseCurrency String   @default("USD")
+  createdAt    DateTime @default(now())
+
+  accounts     ChartOfAccount[]
+  entries      JournalEntry[]
+  members      BusinessMember[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  fullName     String
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  memberships  BusinessMember[]
+}
+
+model BusinessMember {
+  id         String   @id @default(uuid())
+  businessId String
+  userId     String
+  role       String
+  business   Business @relation(fields: [businessId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@unique([businessId, userId])
+}
+
+model ChartOfAccount {
+  id         String      @id @default(uuid())
+  businessId String
+  code       String
+  name       String
+  type       AccountType
+  isActive   Boolean     @default(true)
+  business   Business    @relation(fields: [businessId], references: [id])
+  lines      JournalEntryLine[]
+
+  @@unique([businessId, code])
+}
+
+model JournalEntry {
+  id          String      @id @default(uuid())
+  businessId  String
+  referenceNo String
+  description String
+  status      EntryStatus @default(DRAFT)
+  postedAt    DateTime?
+  createdAt   DateTime    @default(now())
+  business    Business    @relation(fields: [businessId], references: [id])
+  lines       JournalEntryLine[]
+
+  @@unique([businessId, referenceNo])
+}
+
+model JournalEntryLine {
+  id             String         @id @default(uuid())
+  journalEntryId String
+  accountId      String
+  debit          Decimal        @default(0) @db.Decimal(18, 2)
+  credit         Decimal        @default(0) @db.Decimal(18, 2)
+  currency       String         @default("USD")
+  exchangeRate   Decimal        @default(1) @db.Decimal(18, 6)
+  journalEntry   JournalEntry   @relation(fields: [journalEntryId], references: [id])
+  account        ChartOfAccount @relation(fields: [accountId], references: [id])
+}
