@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
+  Loader2,
   Plus,
   RotateCcw,
   BookOpen,
@@ -34,6 +35,7 @@ export function AccountingModule({
   const [debitAcc, setDebitAcc] = useState('acc-1010');
   const [creditAcc, setCreditAcc] = useState('acc-4010');
   const [amount, setAmount] = useState('1000');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const trialRows = useMemo(() => {
     const map = new Map<string, { debit: number; credit: number }>();
@@ -61,10 +63,11 @@ export function AccountingModule({
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim() || parsedAmount <= 0 || debitAcc === creditAcc) return;
+    setIsSubmitting(true);
     onPostEntry(description.trim(), date, [
       { accountId: debitAcc, debit: parsedAmount, credit: 0 },
       { accountId: creditAcc, debit: 0, credit: parsedAmount },
-    ]);
+    ]).finally(() => setIsSubmitting(false));
     setDescription('');
     setAmount('1000');
     setShowNewForm(false);
@@ -99,6 +102,8 @@ export function AccountingModule({
                     ? 'bg-[#071326] text-white dark:bg-emerald-500 dark:text-slate-950'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
+                disabled={isSubmitting}
+                aria-disabled={isSubmitting}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{item.label}</span>
@@ -229,10 +234,17 @@ export function AccountingModule({
                   </button>
                   <button
                     type="submit"
-                    disabled={debitAcc === creditAcc || parsedAmount <= 0}
-                    className="rounded-xl bg-[#071326] px-5 py-2 text-xs font-bold text-white disabled:opacity-40 dark:bg-emerald-500 dark:text-slate-950"
+                    disabled={debitAcc === creditAcc || parsedAmount <= 0 || isSubmitting}
+                    className={`rounded-xl bg-[#071326] px-5 py-2 text-xs font-bold text-white disabled:opacity-40 ${isSubmitting ? 'opacity-80 cursor-not-allowed' : 'dark:bg-emerald-500 dark:text-slate-950'}`}
                   >
-                    Post to General Ledger
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 mr-1.5" />
+                        Posting...
+                      </>
+                    ) : (
+                      'Post to General Ledger'
+                    )}
                   </button>
                 </div>
               </div>

@@ -6,12 +6,31 @@ import {
   CreditCard,
   Download,
   FileWarning,
+  Loader2,
   Plus,
   Scale,
   ShieldCheck,
 } from 'lucide-react';
 import type { JournalEntry } from '../../../data/ledgerStore';
 import { AnimatedCounter } from '../../ui/AnimatedCounter';
+
+const SkeletonKPI = ({ className }: { className?: string }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 10 }}
+    animate={{ opacity: 1, y: 0 }}
+    className={className}
+    transition={{ duration: 0.5 }}
+  />
+);
+
+const SkeletonKPISmall = ({ className }: { className?: string }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 10 }}
+    animate={{ opacity: 1, y: 0 }}
+    className={className}
+    transition={{ duration: 0.5 }}
+  />
+);
 
 interface AccountantOverviewProps {
   entries: JournalEntry[];
@@ -78,6 +97,33 @@ export function AccountantOverview({ entries, onNavigate, onNotify }: Accountant
           <p className="mt-2 font-mono text-2xl font-extrabold"><AnimatedCounter value={1401 + entries.length} /></p>
           <p className="mt-1.5 text-xs font-semibold text-emerald-600">Fully verified</p>
         </motion.div>
+
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0b172c]">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Pending Reconciliation</span>
+            <CreditCard className="h-4 w-4 text-amber-500" />
+          </div>
+          <p className="mt-2 font-display text-xl font-extrabold">3 Accounts</p>
+          <p className="mt-1.5 text-xs text-slate-500">Bank & eDahab Wallets</p>
+        </div>
+
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0b172c]">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Current Accounting Period</span>
+            <Calendar className="h-4 w-4 text-slate-500" />
+          </div>
+          <p className="mt-2 font-display text-xl font-extrabold">Q4 - Period 12</p>
+          <p className="mt-1.5 text-xs text-slate-500">Dec 1, 2026 - Dec 31, 2026</p>
+        </div>
+
+        <div className="rounded-3xl border border-emerald-500/30 bg-white p-5 shadow-xs dark:bg-[#0b172c]">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Trial Balance Status</span>
+            <Scale className="h-4 w-4 text-emerald-500" />
+          </div>
+          <p className="mt-2 font-display text-xl font-extrabold text-emerald-600 dark:text-emerald-400">Balanced</p>
+          <p className="mt-1.5 text-xs text-slate-500">Debits = Credits ($4,250,910.00)</p>
+        </div>
 
         <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0b172c]">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
