@@ -350,7 +350,7 @@ export function DashboardView({
               value={role}
               onChange={(e) => handleRoleChange(e.target.value as RoleId)}
               aria-label={t.dashboard.roleLabel}
-              className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700 outline-none dark:text-emerald-300"
+              className="rounded-xl border border-slate-200/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700 outline-none dark:text-emerald-300"
             >
               {ROLE_LIST.map((r) => (
                 <option key={r.id} value={r.id} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
